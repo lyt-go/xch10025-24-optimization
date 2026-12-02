@@ -11,7 +11,10 @@ L7: photo→research_output
 L8: cooperation→research_output→annual
 """
 from __future__ import annotations
+
 from typing import Any
+
+from app.recovery_seed import RECOVERY_CASES, RECOVERY_LOCATION_ROWS
 
 SEED_ROWS: dict[str, list[dict[str, Any]]] = {
 
@@ -591,3 +594,7 @@ SEED_ROWS: dict[str, list[dict[str, Any]]] = {
          "编制人":"陈小东","报告状态":"编制中","备注说明":"Q1进度追踪，数据采集阶段"},
     ],
 }
+
+# 回收续办工作台关联的新增位置记录与独立工作台单据。
+SEED_ROWS["location_record"].extend(RECOVERY_LOCATION_ROWS)
+SEED_ROWS["recovery_workbench"] = RECOVERY_CASES

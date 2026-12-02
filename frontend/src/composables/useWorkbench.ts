@@ -1,4 +1,5 @@
 import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 
 import {
   createEntry,
@@ -99,11 +100,17 @@ const crossValidateFields: Record<string, { module: string; field: string }> = {
 }
 
 export function useWorkbench(moduleKey: () => string) {
+  const route = useRoute()
   const meta = computed(() => moduleMeta(moduleKey()))
   const rows = ref<EntryRow[]>([])
   const total = ref(0)
   const errorMessage = ref('')
-  const filters = ref<Record<string, string>>({})
+  const routeFilters: Record<string, string> = {}
+  for (const [key, value] of Object.entries(route.query)) {
+    if (typeof value === 'string' && key !== 'location_id') routeFilters[key] = value
+  }
+  const focusLocationId = typeof route.query.location_id === 'string' ? route.query.location_id : ''
+  const filters = ref<Record<string, string>>({ ...routeFilters })
   const filterFields = computed(() => meta.value.fields.slice(0, 3))
   const showCreate = ref(false)
   const creating = ref(false)
@@ -266,6 +273,7 @@ export function useWorkbench(moduleKey: () => string) {
     total,
     errorMessage,
     filters,
+    focusLocationId,
     filterFields,
     showCreate,
     creating,

@@ -62,6 +62,24 @@ class TrackingDeviceService(BaseModuleService):
             if abnormal:
                 return None, f"设备{dev_code}仍有{len(abnormal)}条异常位置记录未处理，请先处理异常数据"
 
+            # 已进入回收续办工作台的设备，必须走完补证核对、取件归属和库岗唯一签收，
+            # 不能通过通用设备动作绕过同一次取件回执校验。
+            from app.services.recovery_workbench import recovery_workbench_service
+
+            scope = recovery_workbench_service.device_scope(dev_code)
+            active_cases = [case for case in scope.get("cases", []) if case.get("status") == "已受理"]
+            if active_cases:
+                case = active_cases[0]
+                blockers = case.get("blocking_positions") or []
+                blocker_text = "、".join(
+                    f"{item.get('position_id') or item.get('location_record_id')}({item.get('reason')})"
+                    for item in blockers[:5]
+                ) or "回收范围尚未完成库岗签收"
+                return None, (
+                    f"设备{dev_code}已有回收工作台申请{case.get('case_no')}，"
+                    f"请在「异常续办与回收交接」完成真实补证核对和当前取件人签收；未完成项：{blocker_text}"
+                )
+
         entry["status"] = target
         entry["pending"] = target not in ("信号正常", "已回收")
         entry["abnormal"] = target == "已回收" and entry.get("电池续航", "") == "已耗尽"

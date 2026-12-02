@@ -4,6 +4,7 @@
       <h1 class="app-title">野生动物追踪与研究系统</h1>
       <nav class="nav-list">
         <RouterLink to="/" class="nav-item">运营概览</RouterLink>
+        <RouterLink to="/recovery-workbench" class="nav-item nav-item-highlight">异常续办与回收交接</RouterLink>
         <RouterLink to="/cross-links" class="nav-item">数据链路</RouterLink>
         <RouterLink v-for="item in navItems" :key="item.path" :to="item.path" class="nav-item">
           {{ item.label }}
@@ -63,3 +64,16 @@ const navItems = [
   { label: "年度总结", path: "/annual_summary" },
 ]
 </script>
+
+<style scoped>
+.nav-item-highlight {
+  background: #dce9cc;
+  color: #163e32 !important;
+  font-weight: 700;
+  border: 1px solid #b7cfc0;
+}
+.nav-item-highlight.router-link-active {
+  background: #175849;
+  color: #fff !important;
+}
+</style>

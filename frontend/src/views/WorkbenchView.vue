@@ -20,12 +20,19 @@
     </header>
 
     <!-- 数据链路导航 -->
-    <div v-if="crossRefs.length" class="link-nav">
+    <div v-if="crossRefs.length || ['tracking_device', 'location_record'].includes(moduleKey)" class="link-nav">
       <span class="link-nav-label">数据链路：</span>
       <template v-for="(ref, i) in crossRefs" :key="ref.module">
         <span v-if="i > 0" class="link-arrow">→</span>
         <a :href="`#/${ref.module}`" class="link-tag">{{ ref.label }}</a>
       </template>
+      <RouterLink
+        v-if="['tracking_device', 'location_record'].includes(moduleKey)"
+        to="/recovery-workbench"
+        class="link-tag link-tag-recovery"
+      >
+        异常续办与回收交接 →
+      </RouterLink>
     </div>
 
     <div class="stat-row">
@@ -68,7 +75,8 @@
       </thead>
       <tbody>
         <tr v-for="row in rows" :key="String(row.id)" :data-testid="`row-${row.id}`"
-            :data-status="String(row.status)" :class="{ 'row-abnormal': row.abnormal, 'row-pending': row.pending }">
+            :data-status="String(row.status)"
+            :class="{ 'row-abnormal': row.abnormal, 'row-pending': row.pending, 'row-focus': focusLocationId && String(row.id) === focusLocationId }">
           <td v-for="column in meta.fields" :key="column">{{ row[column] ?? '—' }}</td>
           <td>
             <span class="status-badge" :class="`status-${String(row.status).replace(/\s/g,'-')}`">
@@ -156,11 +164,11 @@ import { availableRoles, useWorkbench } from '@/composables/useWorkbench'
 
 const props = defineProps<{ moduleKey: string }>()
 const {
-  meta, rows, total, errorMessage, filters, filterFields, showCreate, creating,
+  meta, rows, total, errorMessage, filters, focusLocationId, filterFields, showCreate, creating,
   createValues, createWarnings, expandedRow, currentRole, canCreate, crossRefs,
   stats, statusSummary, getRowRefs, toggleRowRefs, getAvailableActions,
   isWarnAction, isActionDisabled, onFieldChange, resetFilters, exportRows,
-  openCreate, submitCreate, runAction,
+  openCreate, submitCreate, runAction, reload,
 } = useWorkbench(() => props.moduleKey)
 </script>
 
@@ -183,6 +191,8 @@ const {
   font-size: 12px;
 }
 .link-tag:hover { background: #dce9cc; }
+.link-tag-recovery { background: #175849; color: #fff; font-weight: 700; }
+.link-tag-recovery:hover { background: #254d40; color: #fff; }
 .role-select {
   padding: 6px 10px;
   border: 1px solid #9eafa4;
@@ -217,6 +227,7 @@ const {
 }
 .row-abnormal { background: #fff5f5; }
 .row-pending { background: #fffbeb; }
+.row-focus td { background: #fff7ed !important; box-shadow: inset 4px 0 #ab6e29; }
 .cross-refs { min-width: 6em; }
 .ref-count {
   color: #1f6feb;
